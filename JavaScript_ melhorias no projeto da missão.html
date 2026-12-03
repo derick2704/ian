@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JavaScript: melhorias no projeto da missão</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Nunito+Sans:wght@400;600;700&display=swap">
+<style>
+:root{
+  --bg:#e9f3ec; --surface:#fcfefd; --ink:#143024; --muted:#4d6a5b; --line:#c3d9ca;
+  --green:#1d7448; --green-soft:#cfe8d7; --orange:#e8630f; --orange-ink:#ffffff; --pink:#d6458e;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1f17; --surface:#16301f; --ink:#e7f4ec; --muted:#9dbaa9; --line:#294b38;
+    --green:#5fcf94; --green-soft:#1d4a31; --orange:#ff8a3d; --orange-ink:#2b1200; --pink:#ff7bb8; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1f17; --surface:#16301f; --ink:#e7f4ec; --muted:#9dbaa9; --line:#294b38;
+  --green:#5fcf94; --green-soft:#1d4a31; --orange:#ff8a3d; --orange-ink:#2b1200; --pink:#ff7bb8; color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.65 "Nunito Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:Sora,"Segoe UI",system-ui,sans-serif;line-height:1.15;margin:0}
+main{max-width:920px;margin:0 auto;padding:2.5rem 1.25rem 4rem}
+section{margin-top:4rem}
+h2{font-size:clamp(1.5rem,4vw,2.05rem);font-weight:800;margin-bottom:.6rem}
+p{max-width:62ch;margin:.5rem 0}
+.muted{color:var(--muted)}
+:focus-visible{outline:3px solid var(--pink);outline-offset:3px;border-radius:6px}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em;background:var(--green-soft);padding:.1em .4em;border-radius:5px}
+.theme{position:absolute;top:calc(env(safe-area-inset-top,0px) + .75rem);right:1rem;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:.4rem .9rem;font:inherit;font-size:.85rem;cursor:pointer}
+
+.hero h1{font-size:clamp(2.2rem,7vw,4.2rem);font-weight:800;letter-spacing:-.02em;max-width:16ch}
+.lead{font-size:1.2rem;margin-top:1.1rem}
+.who{display:flex;gap:.7rem;align-items:center;margin-top:1.3rem;color:var(--muted);font-size:.95rem}
+.who b{color:var(--ink)}
+.dot{width:2.4rem;height:2.4rem;border-radius:50%;background:var(--orange);color:var(--orange-ink);display:grid;place-items:center;font:800 .9rem Sora,sans-serif}
+
+/* demo */
+.lab{margin-top:2rem;background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.screen{padding:1.6rem 1.4rem;background:var(--green);color:#fff;min-height:9rem}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .screen{color:#07200f}}
+:root[data-theme="dark"] .screen{color:#07200f}
+.screen small{display:block;opacity:.85;font-size:.85rem;margin-bottom:.5rem}
+.screen p{font:700 clamp(1.25rem,3.4vw,1.7rem)/1.35 Sora,sans-serif;max-width:none;margin:0}
+.screen mark{background:var(--orange);color:var(--orange-ink);padding:0 .3em;border-radius:6px}
+.ctl{padding:1.1rem 1.4rem;display:flex;flex-wrap:wrap;gap:.7rem;align-items:center}
+.btn{font:700 1rem "Nunito Sans",sans-serif;border:0;border-radius:999px;padding:.7rem 1.5rem;background:var(--orange);color:var(--orange-ink);cursor:pointer}
+.btn:active{transform:translateY(1px)}
+.steps{margin:0;padding:0 1.4rem 1.4rem;list-style:none;display:grid;gap:.5rem}
+.steps li{display:grid;grid-template-columns:minmax(0,13rem) 1fr;gap:.8rem;align-items:baseline;border-top:1px solid var(--line);padding-top:.5rem;font-size:.95rem}
+.steps b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;font-weight:600;word-break:break-word}
+.steps span{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--green);font-weight:700}
+@media (max-width:560px){.steps li{grid-template-columns:1fr;gap:.1rem}}
+
+/* melhorias */
+.flow{list-style:none;margin:1.3rem 0 0;padding:0;display:grid;gap:.75rem}
+.flow li{display:grid;grid-template-columns:auto 1fr;gap:1rem;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:.95rem 1.1rem}
+.flow li::before{content:"";width:.9rem;height:.9rem;border-radius:50%;background:var(--green);margin-top:.5rem;box-shadow:0 0 0 4px var(--green-soft)}
+.flow li.new::before{background:var(--orange);box-shadow:0 0 0 4px color-mix(in srgb,var(--orange) 25%,transparent)}
+.flow h3{font-size:1.05rem;margin-bottom:.15rem}
+.flow p{margin:0;font-size:.97rem}
+.tag{display:inline-block;font:700 .75rem Sora,sans-serif;background:var(--orange);color:var(--orange-ink);border-radius:999px;padding:.1rem .6rem;margin-left:.4rem;vertical-align:middle}
+
+.tools{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.1rem}
+.tools span{background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:.4rem 1rem;font-weight:600}
+.tools span:nth-child(3n+1){border-color:var(--green)}
+.tools span:nth-child(3n+2){border-color:var(--orange)}
+.tools span:nth-child(3n){border-color:var(--pink)}
+
+.tr{margin-top:1.2rem;border-left:3px solid var(--green);padding-left:1.25rem}
+.tr details{margin-bottom:.9rem}
+.tr summary{cursor:pointer;font:700 1.05rem Sora,sans-serif;padding:.3rem 0}
+.tr .ad{font-size:.93rem;color:var(--muted);font-style:italic}
+footer{margin-top:4rem;color:var(--muted);font-size:.9rem}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<button class="theme" id="theme" type="button">Alternar tema</button>
+<main>
+
+<header class="hero">
+  <p class="muted" style="margin:0">JavaScript · aprofundando o projeto da missão</p>
+  <h1>Melhorias no projeto, a partir do feedback</h1>
+  <p class="lead">A missão já está no GitHub e as pessoas começaram a jogar. Agora é hora de implementar as sugestões que chegaram.</p>
+  <div class="who"><span class="dot" aria-hidden="true">FM</span><span><b>Fernanda Mascheti</b><br>Instrutora na AluraStart</span></div>
+
+  <div class="lab">
+    <div class="screen" aria-live="polite"><small>Texto de exemplo da tela da missão</small><p id="txt"></p></div>
+    <div class="ctl">
+      <button class="btn" id="go" type="button">Sortear nome</button>
+      <span class="muted" style="font-size:.92rem">Veja como <code>Math.random()</code>, <code>Math.floor()</code> e <code>replace()</code> trabalham juntos.</span>
+    </div>
+    <ul class="steps">
+      <li><b>Math.random()</b><span id="s1">–</span></li>
+      <li><b>× nomes.length (4)</b><span id="s2">–</span></li>
+      <li><b>Math.floor()</b><span id="s3">–</span></li>
+      <li><b>nomes[índice]</b><span id="s4">–</span></li>
+    </ul>
+  </div>
+</header>
+
+<section>
+  <h2>O que o protótipo do Figma mostra</h2>
+  <p>A equipe de design da Alura montou um protótipo para deixar tudo mais visual. Em verde, o que já existe. Em laranja, as melhorias.</p>
+  <ol class="flow">
+    <li><div><h3>Tela inicial</h3><p>Um trecho de texto descreve a missão e um botão “Iniciar” facilita para as pessoas começarem a jogar.</p></div></li>
+    <li><div><h3>Perguntas com alternativas</h3><p>As páginas de perguntas já foram desenvolvidas na etapa anterior.</p></div></li>
+    <li class="new"><div><h3>Nome aleatório<span class="tag">novo</span></h3><p>“Em 2049, Gabriel…”: deixa de ser “você” e passa a ser uma pessoa qualquer, com mais impessoalidade.</p></div></li>
+    <li class="new"><div><h3>Afirmações aleatórias<span class="tag">novo</span></h3><p>Criadas com <code>Math.random()</code>.</p></div></li>
+    <li class="new"><div><h3>Botão “Jogar Novamente”<span class="tag">novo</span></h3><p>Ao final, a pessoa pode recomeçar a missão.</p></div></li>
+  </ol>
+</section>
+
+<section>
+  <h2>Conceitos que vamos usar</h2>
+  <p>Vários já apareceram na unidade anterior, como as funções.</p>
+  <div class="tools">
+    <span>Funções</span><span><code>replace()</code></span><span><code>Math.random()</code></span><span><code>Math.floor()</code></span><span>Botões com CSS</span><span>Mais afirmações</span><span>Fluxograma</span>
+  </div>
+  <p>O <code>replace()</code> troca os “vocês” por um nome aleatório. O <code>Math.floor()</code> acompanha o <code>Math.random()</code> no sorteio.</p>
+</section>
+
+<section>
+  <h2>Transcrição do vídeo</h2>
+  <div class="tr">
+    <details open>
+      <summary>Apresentação da instrutora</summary>
+      <p>Olá! Eu sou a Fernanda Mascheti, instrutora aqui na AluraStart, e estou muito feliz em acompanhar você nesta unidade, onde vamos nos aprofundar mais em JavaScript.</p>
+      <p class="ad">Audiodescrição: Fernanda se descreve como uma mulher de pele negra clara, com cabelos castanhos cacheados na altura dos ombros, olhos castanhos e sobrancelhas castanhas. Ela usa óculos de armação redonda marrom e veste uma camiseta laranja. Ao fundo, uma parede clara iluminada em verde, com uma estante cinza à direita da instrutora com livros e uma luminária rosa.</p>
+    </details>
+    <details>
+      <summary>Feedback sobre o projeto</summary>
+      <p>Já publicamos um projeto, uma missão no nosso GitHub. As pessoas começaram a jogar e nos enviaram vários feedbacks, opiniões e sugestões de melhoria.</p>
+      <p>Nesta unidade, vamos nos aprofundar mais em implementar melhorias ao nosso projeto. A equipe de design da Alura criou um protótipo que tornou as coisas muito mais visuais para conseguirmos enxergar. Vamos conhecê-lo?</p>
+    </details>
+    <details>
+      <summary>O protótipo no Figma</summary>
+      <p>Com o Figma aberto, conseguimos identificar uma tela inicial no projeto, onde há um trecho de texto que descreve a nossa missão. Também há um botão de “Iniciar”, o que facilita as pessoas a jogarem e entenderem a missão que estamos criando. Depois, temos os protótipos das páginas com as perguntas alternativas que também já desenvolvemos.</p>
+      <p>No final, encontramos algumas melhorias. Já temos um botão de “Jogar Novamente”, e também temos um nome aleatório no projeto (“Em 2049, Gabriel…”), que vai trazer um pouco mais de impessoalidade. Não será mais “você”, será uma pessoa qualquer. Além disso, criamos afirmações aleatórias utilizando o <code>Math.random()</code>.</p>
+    </details>
+    <details>
+      <summary>Conceitos que serão aplicados</summary>
+      <p>Para implementar todas essas mudanças, vamos aplicar vários conceitos, como as funções, que trabalhamos bastante na unidade anterior. Também utilizaremos o método <code>replace()</code> para substituir os “vocês” por um nome aleatório. Junto ao <code>Math.random()</code>, usaremos também o <code>Math.floor()</code>.</p>
+      <p>Além disso, vamos criar botões, estilizá-los com CSS, adicionar mais afirmações, e ainda entender o que é um fluxograma.</p>
+    </details>
+    <details>
+      <summary>Convite para a primeira aula</summary>
+      <p>Estamos muito animados para começarmos a implementar as melhorias no nosso projeto. Se você também está, vamos começar a nossa primeira aula!</p>
+    </details>
+  </div>
+</section>
+
+<footer>Resumo interativo criado a partir da transcrição da unidade. O texto da demonstração é um exemplo inventado.</footer>
+</main>
+
+<script>
+(function(){
+  var nomes=["Gabriel","Marina","Davi","Luana"];
+  var modelo="Em 2049, você precisa completar uma missão. Você está pronta ou pronto?";
+  var $=function(i){return document.getElementById(i)};
+  function sortear(){
+    var r=Math.random(),m=r*nomes.length,i=Math.floor(m),n=nomes[i];
+    var t=modelo.replace("você",n).replace("Você",n);
+    $("txt").innerHTML=t.replace(n,"<mark>"+n+"</mark>");
+    $("s1").textContent=r.toFixed(4);
+    $("s2").textContent=m.toFixed(4);
+    $("s3").textContent=i;
+    $("s4").textContent='"'+n+'"';
+  }
+  $("go").addEventListener("click",sortear);
+  $("theme").addEventListener("click",function(){
+    var r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
+    r.dataset.theme=dark?"light":"dark";
+  });
+  sortear();
+})();
+</script>
+</body>
+</html>
